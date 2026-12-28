@@ -1,0 +1,12 @@
+{
+  "name": "clipstudio-v5",
+  "version": "5.0.0",
+  "private": true,
+  "description": "ClipStudio video editor static site with FFmpeg.wasm",
+  "scripts": {"build": "node scripts/build.mjs"},
+  "dependencies": {
+    "@ffmpeg/ffmpeg": "0.12.10",
+    "@ffmpeg/core": "0.12.6",
+    "@ffmpeg/util": "0.12.2"
+  }
+}

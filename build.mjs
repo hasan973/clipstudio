@@ -1,0 +1,12 @@
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+const root = process.cwd();
+const site = `${root}/site`;
+await mkdir(`${site}/assets/ffmpeg`, { recursive: true });
+await mkdir(`${site}/assets/core`, { recursive: true });
+await mkdir(`${site}/assets/util`, { recursive: true });
+await cp(`${root}/index.html`, `${site}/index.html`);
+await cp(`${root}/node_modules/@ffmpeg/ffmpeg/dist/umd`, `${site}/assets/ffmpeg`, { recursive: true });
+await cp(`${root}/node_modules/@ffmpeg/core/dist/umd`, `${site}/assets/core`, { recursive: true });
+await cp(`${root}/node_modules/@ffmpeg/util/dist/umd/index.js`, `${site}/assets/util/index.js`);
+console.log('ClipStudio V5 site ready in ./site');

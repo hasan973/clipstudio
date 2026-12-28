@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipStudio V5 — Editor Video</title>
+<style>
+:root{--bg:#0b0d12;--panel:#141821;--panel2:#1b2230;--line:#293244;--muted:#929db0;--text:#f4f6fb;--accent:#8b7cff;--accent2:#5ce1c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Arial,sans-serif}
+header{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#10131a;position:sticky;top:0;z-index:5}
+.brand{font-weight:800;font-size:18px;letter-spacing:.2px}.brand span{color:var(--accent)}
+.actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:650}.btn:hover{filter:brightness(1.15)}.primary{background:var(--accent);border-color:var(--accent);color:white}.subtle{color:var(--muted);font-size:12px}
+main{display:grid;grid-template-columns:270px minmax(300px,1fr) 270px;gap:14px;padding:14px;max-width:1600px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}.panel h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#aab4c6;margin:0;padding:15px;border-bottom:1px solid var(--line)}
+.panelbody{padding:14px}.upload{border:1px dashed #59647a;border-radius:11px;padding:22px 12px;text-align:center;background:#111620;cursor:pointer}.upload strong{display:block;margin:8px 0 3px}.upload input{display:none}
+.filemeta{margin-top:12px;padding:10px;background:var(--panel2);border-radius:9px;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.stage{display:flex;flex-direction:column;gap:12px}.previewbox{background:#050609;border:1px solid var(--line);border-radius:13px;min-height:360px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:12px}
+.canvaswrap{position:relative;max-width:100%;max-height:62vh;display:flex;align-items:center;justify-content:center}.canvaswrap video{display:block;max-width:100%;max-height:62vh;background:#050609}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;text-align:center;padding:7%;font-size:clamp(16px,3vw,34px);font-weight:800;color:white;text-shadow:0 2px 8px #000,0 1px 2px #000;white-space:pre-wrap}
+.empty{color:#788397;text-align:center}.empty .playicon{font-size:42px;opacity:.55}
+.controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);padding:11px;border-radius:12px}.controls input[type=range]{flex:1;min-width:90px;accent-color:var(--accent)}.time{font-variant-numeric:tabular-nums;color:#cbd2df;font-size:12px;min-width:88px}
+.timeline{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}.track{height:54px;border-radius:8px;background:#0e121a;border:1px solid var(--line);position:relative;overflow:hidden;margin-top:10px}.clip{position:absolute;inset:5px 0;background:linear-gradient(90deg,#6558d9,#9a8dff);border-radius:5px;opacity:.85}.tracklabel{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.field{margin-bottom:14px}.field label{display:block;color:#b9c3d3;font-size:12px;margin-bottom:6px}.field input[type=text],.field input[type=number],.field select,.field textarea{width:100%;background:#0e121a;border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--text);outline:none}.field input[type=color]{width:100%;height:36px;background:#0e121a;border:1px solid var(--line);border-radius:8px;padding:3px}.field input[type=range]{width:100%;accent-color:var(--accent)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.hint{color:var(--muted);font-size:11px;margin-top:7px}.status{font-size:12px;color:var(--accent2);min-height:18px;margin-top:8px}
+.trim-box{border:1px solid var(--line);border-radius:10px;padding:10px;background:#10151f;margin-bottom:15px}.trim-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.trim-head strong{font-size:13px}.trim-list{display:flex;flex-direction:column;gap:7px;margin:9px 0}.trim-row{display:grid;grid-template-columns:22px 1fr 1fr 30px;gap:5px;align-items:center}.trim-row .num{font-size:11px;color:var(--muted);text-align:center}.trim-row input{width:100%;min-width:0;background:#0b1018;border:1px solid var(--line);border-radius:7px;color:var(--text);padding:8px 5px;font-size:12px}.mini-btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:7px;padding:7px 9px;cursor:pointer}.paste-area{width:100%;min-height:76px;resize:vertical;background:#0b1018;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px;font:12px/1.5 ui-monospace,monospace}.trim-actions{display:flex;gap:6px;flex-wrap:wrap}.trim-actions button{font-size:11px}.trim-row input:focus,.paste-area:focus{outline:1px solid var(--accent)}
+@media(max-width:1050px){main{grid-template-columns:230px minmax(280px,1fr)}.right{grid-column:1/-1}.right .panelbody{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}}
+@media(max-width:700px){header{padding:0 12px}.brand{font-size:16px}.actions .subtle{display:none}main{display:flex;flex-direction:column;padding:9px}.previewbox{min-height:260px}.canvaswrap video{max-height:48vh}.right .panelbody{display:block}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ Clip<span>Studio</span></div><div class="actions"><span class="subtle">Editor video berbasis browser · V5</span><button class="btn" id="resetBtn">Reset</button><button class="btn primary" id="exportBtn">Ekspor video ↓</button></div></header>
+<main>
+<section class="panel">
+<h3>Media</h3><div class="panelbody">
+<label class="upload" for="fileInput"><div style="font-size:27px">＋</div><strong>Impor video</strong><span class="subtle">Pilih file dari perangkat</span><input id="fileInput" type="file" accept="video/*"></label>
+<div id="fileMeta" class="filemeta">Belum ada video. Format yang didukung mengikuti browser (MP4, WebM, MOV tertentu).</div>
+<div class="hint">Tips: gunakan video pendek untuk proses ekspor yang lebih lancar di ponsel.</div>
+</div></section>
+<section class="stage">
+<div class="previewbox"><div id="empty" class="empty"><div class="playicon">▶</div><strong>Pratinjau video</strong><div class="subtle">Impor video untuk mulai mengedit</div></div>
+<div class="canvaswrap" id="canvasWrap" hidden><video id="video" playsinline></video><div class="overlay" id="overlay"></div></div></div>
+<div class="controls"><button class="btn primary" id="playBtn">▶ Putar</button><span class="time" id="clock">00:00 / 00:00</span><input id="seek" type="range" min="0" max="1000" value="0"><button class="btn" id="muteBtn">Suara: ON</button></div>
+<div class="timeline"><div class="tracklabel"><strong>Timeline · Video 1</strong><span id="durationLabel">00:00</span></div><div class="track"><div class="clip" id="clip"></div></div><div class="hint">Gunakan titik awal dan akhir di panel kanan untuk menentukan bagian yang akan diekspor.</div></div>
+</section>
+<section class="panel right"><h3>Pengaturan</h3><div class="panelbody">
+<div class="trim-box">
+<div class="trim-head"><strong>✂ Multi Trim / Potongan</strong><button class="mini-btn" id="addTrim">＋ Tambah</button></div>
+<div class="hint">Masukkan waktu format MM.SS. Contoh: 00.00 - 00.10 berarti detik 0 sampai 10.</div>
+<div id="trimList" class="trim-list"></div>
+<div class="trim-actions"><button class="mini-btn" id="pasteApply">Terapkan daftar</button><button class="mini-btn" id="copyRanges">Salin daftar</button></div>
+<div class="field" style="margin:10px 0 0"><label>Paste banyak waktu (satu potongan per baris)</label><textarea id="bulkRanges" class="paste-area" placeholder="00.00 - 00.10&#10;00.15 - 00.25&#10;00.30 - 00.45"></textarea></div>
+<div class="hint">Setiap baris akan menjadi satu potongan. Urutan daftar menentukan urutan video hasil ekspor.</div>
+</div>
+<div class="field"><label>Rasio pratinjau</label><select id="ratio"><option value="source">Asli</option><option value="9:16">Vertikal 9:16</option><option value="16:9">Lanskap 16:9</option><option value="1:1">Persegi 1:1</option></select></div>
+<div class="field"><label>Teks pada video</label><input id="caption" type="text" placeholder="Tulis teks di sini..."></div>
+<div class="field"><label>Posisi teks</label><select id="textPosition"><option value="center">Tengah</option><option value="top">Atas</option><option value="bottom">Bawah</option></select></div>
+<div class="field"><label>Warna teks</label><input id="textColor" type="color" value="#ffffff"></div>
+<div class="field"><label>Ukuran teks</label><input id="textSize" type="range" min="16" max="64" value="36"></div>
+<div class="field"><label>Kecepatan</label><select id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1× Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+<div class="hint">Ekspor MP4 memakai FFmpeg WebAssembly yang di-host bersama aplikasi. Pertama kali perlu memuat mesin sekitar 30 MB; proses dapat berat untuk video panjang.</div><div id="status" class="status"></div>
+</div></section>
+</main>
+<script src="./assets/ffmpeg/ffmpeg.js"></script>
+<script src="./assets/util/index.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const video=$('video');let objectUrl=null,raf=null,recording=false;let trims=[{start:0,end:10}];
+const fmt=t=>{if(!isFinite(t))return'00:00';let m=Math.floor(t/60),s=Math.floor(t%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
+function status(s){$('status').textContent=s}
+function updateOverlay(){const el=$('overlay');el.textContent=$('caption').value;el.style.color=$('textColor').value;el.style.fontSize=$('textSize').value+'px';el.style.alignItems=$('textPosition').value==='top'?'flex-start':$('textPosition').value==='bottom'?'flex-end':'center'}
+function updateClock(){const d=video.duration||0,t=video.currentTime||0;$('clock').textContent=fmt(t)+' / '+fmt(d);$('seek').value=d?Math.round(t/d*1000):0}
+$('fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(f);video.src=objectUrl;video.load();$('fileMeta').innerHTML='<strong>'+f.name.replace(/[&<>"]/g,'')+'</strong><br>'+ (f.size/1048576).toFixed(1)+' MB';$('empty').hidden=true;$('canvasWrap').hidden=false;status('Video berhasil dimuat.')});
+video.addEventListener('loadedmetadata',()=>{trims=[{start:0,end:Math.min(10,video.duration)}];renderTrims();$('durationLabel').textContent=fmt(video.duration);updateClock();applyRatio()});
+video.addEventListener('timeupdate',updateClock);
+video.addEventListener('play',()=>{$('playBtn').textContent='❚❚ Jeda'});
+video.addEventListener('pause',()=>{$('playBtn').textContent='▶ Putar'});
+$('playBtn').onclick=()=>{if(!video.src)return;if(video.paused)video.play();else video.pause()};
+$('seek').oninput=()=>{if(video.duration)video.currentTime=video.duration*$('seek').value/1000};
+$('muteBtn').onclick=()=>{video.muted=!video.muted;$('muteBtn').textContent=video.muted?'Suara: OFF':'Suara: ON'};
+['caption','textColor','textSize','textPosition'].forEach(id=>$(id).addEventListener('input',updateOverlay));
+function applyRatio(){const r=$('ratio').value;let ar='auto';if(r==='9:16')ar='9/16';if(r==='16:9')ar='16/9';if(r==='1:1')ar='1/1';$('canvasWrap').style.aspectRatio=ar;$('canvasWrap').style.width=r==='source'?'auto':(r==='9:16'?'min(34vw,300px)':r==='1:1'?'min(48vw,440px)':'min(75vw,760px)');$('canvasWrap').style.maxHeight='62vh';$('canvasWrap').style.overflow='hidden';video.style.width='100%';video.style.height='100%';video.style.objectFit='cover'}
+$('ratio').onchange=applyRatio;
+$('speed').onchange=()=>video.playbackRate=Number($('speed').value);
+function toSeconds(value){const m=String(value).trim().match(/^(\d{1,3})[.:](\d{1,2})$/);if(!m)return NaN;return Number(m[1])*60+Number(m[2]);}
+function toStamp(sec){sec=Math.max(0,Number(sec)||0);return String(Math.floor(sec/60)).padStart(2,'0')+'.'+String(Math.floor(sec%60)).padStart(2,'0')}
+function renderTrims(){const host=$('trimList');host.innerHTML='';trims.forEach((t,i)=>{const row=document.createElement('div');row.className='trim-row';const num=document.createElement('span');num.className='num';num.textContent=String(i+1);const a=document.createElement('input'),b=document.createElement('input'),del=document.createElement('button');a.value=toStamp(t.start);b.value=toStamp(t.end);a.setAttribute('aria-label','Waktu mulai');b.setAttribute('aria-label','Waktu akhir');a.placeholder='00.00';b.placeholder='00.10';a.addEventListener('change',()=>{const v=toSeconds(a.value);if(Number.isFinite(v)){trims[i].start=v;status('Waktu mulai potongan '+(i+1)+' diperbarui.')}else{a.value=toStamp(trims[i].start);status('Format waktu harus MM.SS, contoh 01.25.')}});b.addEventListener('change',()=>{const v=toSeconds(b.value);if(Number.isFinite(v)){trims[i].end=v;status('Waktu akhir potongan '+(i+1)+' diperbarui.')}else{b.value=toStamp(trims[i].end);status('Format waktu harus MM.SS, contoh 01.25.')}});del.className='mini-btn';del.textContent='×';del.title='Hapus potongan';del.onclick=()=>{if(trims.length===1){status('Minimal harus ada satu potongan.');return}trims.splice(i,1);renderTrims()};row.append(num,a,b,del);host.append(row)})}
+$('addTrim').onclick=()=>{const end=trims.length?trims[trims.length-1].end:0;trims.push({start:end,end:Math.min(end+10,video.duration||end+10)});renderTrims()};
+$('pasteApply').onclick=()=>{const lines=$('bulkRanges').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!lines.length){status('Tempel daftar waktu terlebih dahulu.');return}const parsed=[];for(let i=0;i<lines.length;i++){const m=lines[i].match(/(\d{1,3}[.:]\d{1,2})\s*(?:-|–|—|sampai|to)\s*(\d{1,3}[.:]\d{1,2})/i);if(!m){status('Format baris '+(i+1)+' tidak terbaca. Gunakan 00.00 - 00.10.');return}const start=toSeconds(m[1]),end=toSeconds(m[2]);if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start){status('Rentang pada baris '+(i+1)+' tidak valid.');return}if(video.duration&&end>video.duration+.05){status('Potongan '+(i+1)+' melewati durasi video ('+toStamp(video.duration)+').');return}parsed.push({start,end})}trims=parsed;renderTrims();status(parsed.length+' potongan berhasil diterapkan.')};
+$('copyRanges').onclick=()=>{const txt=trims.map(t=>toStamp(t.start)+' - '+toStamp(t.end)).join('\n');if(navigator.clipboard?.writeText)navigator.clipboard.writeText(txt).then(()=>status('Daftar potongan disalin.')).catch(()=>status('Tidak bisa menyalin otomatis pada browser ini.'));else{$('bulkRanges').value=txt;status('Daftar dimasukkan ke kolom paste.')}};
+$('resetBtn').onclick=()=>{
+ try{
+  if(video && video.src){video.pause();try{video.currentTime=0}catch(e){}}
+  const duration=Number.isFinite(video.duration)?video.duration:0;
+  trims=[{start:0,end:duration>0?duration:10}];
+  renderTrims();
+  const bulk=$('bulkRanges');if(bulk)bulk.value='';
+  const caption=$('caption');if(caption)caption.value='';
+  const speed=$('speed');if(speed)speed.value='1';
+  if(video)video.playbackRate=1;
+  const ratio=$('ratio');if(ratio)ratio.value='source';
+  applyRatio();updateOverlay();updateClock();
+  status(video.src?'Pengaturan direset.':'Pengaturan direset. Impor video untuk mulai.');
+ }catch(err){console.error(err);status('Reset gagal: '+(err.message||'kesalahan tidak diketahui'))}
+};
+function drawFrame(ctx,w,h){ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);const vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)return;let scale=Math.max(w/vw,h/vh),sw=w/scale,sh=h/scale,sx=(vw-sw)/2,sy=(vh-sh)/2;ctx.drawImage(video,sx,sy,sw,sh,0,0,w,h);const txt=$('caption').value;if(txt){let size=Number($('textSize').value)*w/Math.max(320,video.clientWidth||w);ctx.font='800 '+size+'px system-ui';ctx.textAlign='center';ctx.textBaseline=$('textPosition').value==='top'?'top':$('textPosition').value==='bottom'?'bottom':'middle';ctx.lineWidth=Math.max(2,size*.12);ctx.strokeStyle='rgba(0,0,0,.8)';ctx.fillStyle=$('textColor').value;const lines=txt.split('\n').slice(0,3),lineH=size*1.2;let y=$('textPosition').value==='top'?h*.08: $('textPosition').value==='bottom'?h*.92-(lines.length-1)*lineH:h/2-(lines.length-1)*lineH/2;lines.forEach(line=>{ctx.strokeText(line,w/2,y);ctx.fillText(line,w/2,y);y+=lineH})}}
+let ffmpegInstance=null, ffmpegLoading=null;
+async function getFFmpeg(){
+ if(ffmpegInstance && ffmpegInstance.loaded)return ffmpegInstance;
+ if(ffmpegLoading)return ffmpegLoading;
+ ffmpegLoading=(async()=>{
+  if(!window.FFmpegWASM || !window.FFmpegUtil)throw new Error('Library FFmpeg gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');
+  const {FFmpeg}=window.FFmpegWASM;
+  const {toBlobURL}=window.FFmpegUtil;
+  const ff=new FFmpeg();
+  ff.on('log',({message})=>{if(message)status(message.slice(-150))});
+  ff.on('progress',({progress})=>{if(Number.isFinite(progress))status('Memproses MP4: '+Math.round(progress*100)+'%')});
+  const base=new URL('./assets/core/',document.baseURI).href;
+  status('Memuat mesin FFmpeg pertama kali (sekitar 30 MB)...');
+  await ff.load({
+   coreURL:base+'ffmpeg-core.js',
+   wasmURL:base+'ffmpeg-core.wasm'
+  });
+  ffmpegInstance=ff;return ff;
+ })();
+ try{return await ffmpegLoading}finally{ffmpegLoading=null}
+}
+$('exportBtn').onclick=async()=>{
+ if(!video.src){status('Impor video terlebih dahulu.');return}
+ if(recording)return;
+ const sourceFile=$('fileInput').files && $('fileInput').files[0];
+ if(!sourceFile){status('File sumber tidak ditemukan. Impor ulang video.');return}
+ const segments=trims.map(t=>({start:Number(t.start),end:Number(t.end)}));
+ for(let i=0;i<segments.length;i++){
+  const t=segments[i];
+  if(!Number.isFinite(t.start)||!Number.isFinite(t.end)||t.start<0||t.end<=t.start||t.end>video.duration+.05){
+   status('Periksa potongan '+(i+1)+'. Pastikan waktu valid dan tidak melebihi durasi video.');return;
+  }
+ }
+ recording=true;$('exportBtn').disabled=true;
+ try{
+  const ff=await getFFmpeg();
+  const fetchFile=async file=>new Uint8Array(await file.arrayBuffer());
+  const ext=(sourceFile.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+  const inputName='source.'+ext;
+  await ff.writeFile(inputName,await fetchFile(sourceFile));
+  const partNames=[];
+  const ratio=$('ratio').value;
+  let vf='';
+  if(ratio==='9:16')vf='scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2';
+  else if(ratio==='16:9')vf='scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2';
+  else if(ratio==='1:1')vf='scale=1080:1080:force_original_aspect_ratio=decrease,pad=1080:1080:(ow-iw)/2:(oh-ih)/2';
+  if($('caption').value.trim()){
+   const safeText=$('caption').value.replace(/\\/g,'\\\\').replace(/:/g,'\\:').replace(/'/g,"\\'").replace(/\n/g,' ');
+   const color=$('textColor').value.replace('#','0x');
+   const size=Math.max(16,Number($('textSize').value)||36);
+   const y=$('textPosition').value==='top'?'40':$('textPosition').value==='bottom'?'h-th-40':'(h-th)/2';
+   vf+=(vf?',':'')+'drawtext=text=\''+safeText+'\':fontcolor='+color+':fontsize='+size+':borderw=3:bordercolor=black:x=(w-text_w)/2:y='+y;
+  }
+  for(let i=0;i<segments.length;i++){
+   const seg=segments[i],part='part_'+String(i).padStart(3,'0')+'.mp4';
+   partNames.push(part);
+   status('Memotong bagian '+(i+1)+' dari '+segments.length+' dengan FFmpeg...');
+   const args=['-ss',String(seg.start),'-i',inputName,'-t',String(seg.end-seg.start),'-map','0:v:0','-map','0:a?'];
+   const playbackSpeed=Number($('speed').value)||1;
+   let segmentVf=vf;
+   if(playbackSpeed!==1)segmentVf+=(segmentVf?',':'')+'setpts=PTS/'+playbackSpeed;
+   if(segmentVf)args.push('-vf',segmentVf);
+   if(playbackSpeed!==1 && sourceFile.type.startsWith('video/')){const atempo=playbackSpeed;args.push('-af','atempo='+atempo)}
+   args.push('-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-avoid_negative_ts','make_zero','-movflags','+faststart',part);
+   await ff.exec(args);
+  }
+  const concatText=partNames.map(n=>"file '"+n+"'").join('\n');
+  await ff.writeFile('concat_list.txt',new TextEncoder().encode(concatText));
+  status('Menggabungkan '+segments.length+' potongan menjadi satu MP4...');
+  await ff.exec(['-f','concat','-safe','0','-i','concat_list.txt','-c','copy','-movflags','+faststart','clipstudio-final.mp4']);
+  const data=await ff.readFile('clipstudio-final.mp4');
+  const blob=new Blob([data.buffer],{type:'video/mp4'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='clipstudio-multi-trim.mp4';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  status('Selesai! '+segments.length+' potongan berhasil digabung menjadi satu MP4.');
+  // Remove temporary files to release FFmpeg virtual filesystem space.
+  for(const n of [inputName,'concat_list.txt','clipstudio-final.mp4',...partNames]){try{await ff.deleteFile(n)}catch(e){}}
+ }catch(err){
+  console.error(err);
+  status('Ekspor gagal: '+(err.message||String(err))+' — coba video lebih pendek atau browser terbaru.');
+ }finally{
+  recording=false;$('exportBtn').disabled=false;
+ }
+};
+renderTrims();updateOverlay();updateClock();
+</script>
+</body>
+</html>
